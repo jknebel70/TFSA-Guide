@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFSA ETF Guide — Canadian Investor's Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --accent: #3fb950;
+  --accent2: #58a6ff;
+  --accent3: #f0883e;
+  --accent4: #bc8cff;
+  --red: #f85149;
+  --gold: #e3b341;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.65; min-height: 100vh; }
+
+/* NAV */
+nav { position: sticky; top: 0; z-index: 100; background: rgba(13,17,23,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; height: 56px; gap: 2rem; }
+.nav-brand { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.nav-brand span { color: var(--accent); }
+.nav-links { display: flex; gap: 1.5rem; list-style: none; flex: 1; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; transition: color 0.15s; }
+.nav-links a:hover { color: var(--text); }
+.nav-tag { background: rgba(63,185,80,0.15); color: var(--accent); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; margin-left: auto; border: 1px solid rgba(63,185,80,0.3); }
+
+/* HERO */
+.hero { padding: 5rem 2rem 4rem; max-width: 900px; margin: 0 auto; text-align: center; }
+.hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.25); padding: 6px 14px; border-radius: 99px; margin-bottom: 1.5rem; }
+.hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.15; color: var(--text); margin-bottom: 1.25rem; }
+.hero h1 em { color: var(--accent); font-style: italic; }
+.hero p { font-size: 17px; color: var(--muted); max-width: 620px; margin: 0 auto 2rem; line-height: 1.7; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; max-width: 600px; margin: 0 auto; }
+.hero-stat { background: var(--bg2); padding: 1.25rem; text-align: center; }
+.hero-stat-num { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--accent); }
+.hero-stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* SECTION */
+section { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+.section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 2rem; }
+.section-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.2); padding: 3px 8px; border-radius: 4px; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--text); }
+.section-sub { font-size: 14px; color: var(--muted); margin-top: 0.25rem; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* FILTERS */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-btn { font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border2); background: var(--bg2); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover { border-color: var(--border2); color: var(--text); }
+.filter-btn.active { background: rgba(88,166,255,0.12); border-color: rgba(88,166,255,0.4); color: var(--accent2); }
+
+/* ETF GRID */
+.etf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.etf-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; cursor: pointer; transition: border-color 0.15s, transform 0.1s; }
+.etf-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.etf-card.selected { border-color: var(--accent2); background: rgba(88,166,255,0.05); }
+.etf-card.recommended { border-color: rgba(63,185,80,0.5); }
+.etf-card.avoid { border-color: rgba(248,81,73,0.4); }
+.etf-card.tax-star { border-color: rgba(188,140,255,0.4); }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.card-ticker { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); }
+.badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+.b-green { background: rgba(63,185,80,0.15); color: var(--accent); border: 1px solid rgba(63,185,80,0.3); }
+.b-blue { background: rgba(88,166,255,0.12); color: var(--accent2); border: 1px solid rgba(88,166,255,0.3); }
+.b-purple { background: rgba(188,140,255,0.12); color: var(--accent4); border: 1px solid rgba(188,140,255,0.3); }
+.b-red { background: rgba(248,81,73,0.12); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+.b-orange { background: rgba(240,136,62,0.12); color: var(--accent3); border: 1px solid rgba(240,136,62,0.3); }
+.b-gold { background: rgba(227,179,65,0.12); color: var(--gold); border: 1px solid rgba(227,179,65,0.3); }
+.b-gray { background: rgba(125,133,144,0.12); color: var(--muted); border: 1px solid var(--border2); }
+.card-provider { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.card-rows { display: flex; flex-direction: column; gap: 0; }
+.card-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.card-row:last-child { border-bottom: none; }
+.cr-label { color: var(--muted); }
+.cr-val { font-weight: 500; }
+.cr-green { color: var(--accent); }
+.cr-blue { color: var(--accent2); }
+.cr-orange { color: var(--accent3); }
+.cr-purple { color: var(--accent4); }
+.cr-red { color: var(--red); }
+.cr-gold { color: var(--gold); }
+.cr-muted { color: var(--muted); }
+
+/* DETAIL PANEL */
+.detail-panel { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 1.75rem; margin-top: 1.5rem; }
+.dp-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 6px; flex-wrap: wrap; }
+.dp-ticker { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+.dp-name { font-size: 13px; color: var(--muted); }
+.dp-desc { font-size: 14px; color: #adbac7; line-height: 1.7; margin-bottom: 1.25rem; }
+.dp-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 8px; margin-bottom: 1.25rem; }
+.dp-metric { background: var(--bg3); border-radius: var(--radius-sm); padding: 0.75rem; }
+.dp-metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.dp-metric-val { font-size: 17px; font-weight: 600; color: var(--text); }
+.dp-sub { font-size: 12px; color: var(--muted); }
+.dp-section-label { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 1rem 0 8px; }
+.alloc-bar { margin-bottom: 8px; }
+.alloc-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.alloc-bg { background: var(--bg3); border-radius: 99px; height: 6px; }
+.alloc-fill { height: 6px; border-radius: 99px; }
+.score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 6px; }
+.score-item { background: var(--bg3); border-radius: 6px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.score-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sd-green { background: var(--accent); } .sd-amber { background: var(--accent3); } .sd-red { background: var(--red); } .sd-purple { background: var(--accent4); }
+.score-legend { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+.score-legend span { display: flex; align-items: center; gap: 5px; }
+
+/* PRESETS */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 2rem; }
+.preset-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; cursor: pointer; transition: border-color 0.15s; }
+.preset-card:hover { border-color: var(--border2); }
+.preset-card.active-preset { border-color: var(--accent2); }
+.preset-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.preset-label.aggressive { color: var(--red); }
+.preset-label.balanced { color: var(--accent2); }
+.preset-label.conservative { color: var(--accent); }
+.preset-name { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 8px; }
+.preset-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+.preset-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.preset-tag { font-size: 11px; padding: 3px 9px; border-radius: 4px; border: 1px solid var(--border2); color: var(--muted); }
+.preset-ret { display: flex; justify-content: space-between; font-size: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.preset-ret-item label { color: var(--muted); display: block; font-size: 11px; margin-bottom: 2px; }
+.preset-ret-item strong { font-size: 15px; font-weight: 600; }
+.preset-load-btn { margin-top: 12px; width: 100%; padding: 8px; border-radius: var(--radius-sm); background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); color: var(--accent2); font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
+.preset-load-btn:hover { background: rgba(88,166,255,0.2); }
+
+/* CALCULATOR */
+.calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+@media (max-width: 700px) { .calc-layout { grid-template-columns: 1fr; } }
+.calc-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.calc-title { font-size: 14px; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+.input-group { margin-bottom: 1.1rem; }
+.input-group label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 500; }
+.input-group input[type=range] { width: 100%; accent-color: var(--accent2); }
+.input-group input[type=number] { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; padding: 9px 12px; outline: none; }
+.input-group input[type=number]:focus { border-color: var(--accent2); }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent2); min-width: 60px; text-align: right; }
+.alloc-sliders { display: flex; flex-direction: column; gap: 10px; }
+.alloc-slider-row { display: grid; grid-template-columns: 90px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; }
+.alloc-slider-row label { color: var(--muted); font-weight: 500; }
+.alloc-slider-row input[type=range] { accent-color: var(--accent2); }
+.alloc-total { font-size: 12px; margin-top: 6px; padding: 8px 12px; border-radius: var(--radius-sm); display: flex; justify-content: space-between; }
+.alloc-total.ok { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.25); color: var(--accent); }
+.alloc-total.err { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.25); color: var(--red); }
+.result-box { background: var(--bg3); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+.result-box .label { font-size: 12px; color: var(--muted); }
+.result-box .value { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--accent); }
+.result-box .value.blue { color: var(--accent2); }
+.chart-wrap { position: relative; height: 300px; margin-top: 1rem; }
+.disclaimer { font-size: 11px; color: var(--muted); margin-top: 1.25rem; line-height: 1.6; padding: 10px 12px; border-left: 2px solid var(--border2); }
+
+/* WHY TFSA SECTION */
+.info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 12px; }
+.info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.info-icon { font-size: 24px; margin-bottom: 10px; }
+.info-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.info-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.info-card .highlight { color: var(--accent); font-weight: 600; }
+
+/* WITHHOLDING TABLE */
+.wht-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wht-table th { text-align: left; padding: 10px 14px; background: var(--bg3); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.wht-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.wht-table tr:last-child td { border-bottom: none; }
+.wht-table tr:hover td { background: var(--bg3); }
+.wht-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+.pill-green { background: rgba(63,185,80,0.15); color: var(--accent); }
+.pill-amber { background: rgba(240,136,62,0.15); color: var(--accent3); }
+.pill-red { background: rgba(248,81,73,0.15); color: var(--red); }
+.pill-purple { background: rgba(188,140,255,0.15); color: var(--accent4); }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; font-size: 12px; color: var(--muted); }
+footer a { color: var(--accent2); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#"><span>TFSA</span> ETF Guide</a>
+  <ul class="nav-links">
+    <li><a href="#etfs">ETFs</a></li>
+    <li><a href="#presets">Portfolios</a></li>
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#learn">Learn</a></li>
+  </ul>
+  <span class="nav-tag">2026 Edition</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-kicker">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M6 4v3l2 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Updated for 2026 · Canada Only
+  </div>
+  <h1>Your TFSA.<br><em>Invested smarter.</em></h1>
+  <p>A plain-English guide to the best ETFs for your Tax-Free Savings Account — with a portfolio builder, growth calculator, and curated preset portfolios for every risk appetite.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">$109K</div><div class="hero-stat-label">2026 lifetime TFSA limit</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">18</div><div class="hero-stat-label">ETFs compared</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">0%</div><div class="hero-stat-label">Tax on TFSA gains</div></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ETF EXPLORER -->
+<section id="etfs">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <div>
+      <div class="section-title">ETF Explorer</div>
+      <div class="section-sub">Click any card to see full details, allocations, and TFSA scorecard</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-cat="all">All ETFs</button>
+    <button class="filter-btn" data-cat="global">Global equity</button>
+    <button class="filter-btn" data-cat="us">US equity</button>
+    <button class="filter-btn" data-cat="cdn">Canadian equity</button>
+    <button class="filter-btn" data-cat="tech">Tech / Nasdaq</button>
+    <button class="filter-btn" data-cat="bond">Bonds</button>
+    <button class="filter-btn" data-cat="reit">Real estate</button>
+    <button class="filter-btn" data-cat="alt">Alternatives</button>
+    <button class="filter-btn" data-cat="avoid">Avoid in TFSA</button>
+  </div>
+
+  <div class="etf-grid" id="etfGrid"></div>
+  <div class="detail-panel" id="detailPanel"></div>
+</section>
+
+<hr class="divider">
+
+<!-- WITHHOLDING TAX GUIDE -->
+<section id="learn">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <div>
+      <div class="section-title">The Withholding Tax Guide</div>
+      <div class="section-sub">The single most important concept for TFSA investing</div>
+    </div>
+  </div>
+
+  <div class="info-grid" style="margin-bottom: 2rem;">
+    <div class="info-card">
+      <div class="info-icon">🏦</div>
+      <h3>What is withholding tax?</h3>
+      <p>When a foreign company pays dividends to a Canadian investor, their government withholds a portion before it reaches you. The US withholds <span class="highlight">15%</span> of dividends under the Canada–US tax treaty.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">⚠️</div>
+      <h3>The TFSA problem</h3>
+      <p>In a non-registered account, you get a foreign tax credit to recover it. In a TFSA, there is <span class="highlight">no recovery</span> — the 15% is gone forever, quietly eroding your returns each year.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">✅</div>
+      <h3>The RRSP exception</h3>
+      <p>US-listed ETFs held <span class="highlight">directly</span> in an RRSP are exempt from US withholding tax under the Canada–US tax treaty. SPY in an RRSP = no problem. SPY in a TFSA = 15% drag annually.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">💡</div>
+      <h3>The smart workaround</h3>
+      <p>Buy <span class="highlight">Canadian-listed</span> equivalents (VFV instead of SPY, QQC instead of QQQ). The fund handles withholding internally — you don't get hit with a direct unrecoverable deduction.</p>
+    </div>
+  </div>
+
+  <div style="background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+    <table class="wht-table">
+      <thead><tr><th>Scenario</th><th>Account</th><th>ETF type</th><th>Withholding tax on you</th><th>Recoverable?</th></tr></thead>
+      <tbody>
+        <tr><td>SPY (US-listed)</td><td>TFSA</td><td>US-domiciled</td><td><span class="wht-badge pill-red">15% hit</span></td><td>No — lost forever</td></tr>
+        <tr><td>VFV (CAD-listed)</td><td>TFSA</td><td>Canadian-domiciled</td><td><span class="wht-badge pill-amber">Internal drag</span></td><td>No, but smaller</td></tr>
+        <tr><td>XEQT, VEQT</td><td>TFSA</td><td>Canadian-domiciled</td><td><span class="wht-badge pill-amber">Partial internal</span></td><td>Handled at fund level</td></tr>
+        <tr><td>XIC (Canada only)</td><td>TFSA</td><td>Canadian-domiciled</td><td><span class="wht-badge pill-green">Zero</span></td><td>N/A — no foreign income</td></tr>
+        <tr><td>HXQ (corporate class)</td><td>TFSA</td><td>Canadian-domiciled</td><td><span class="wht-badge pill-purple">Minimal</span></td><td>No distributions paid out</td></tr>
+        <tr><td>SPY (US-listed)</td><td>RRSP</td><td>US-domiciled</td><td><span class="wht-badge pill-green">Zero</span></td><td>Treaty exemption applies</td></tr>
+        <tr><td>VFV (CAD-listed)</td><td>RRSP</td><td>Canadian-domiciled</td><td><span class="wht-badge pill-amber">Internal drag</span></td><td>No — held inside fund</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PRESET PORTFOLIOS -->
+<section id="presets">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <div>
+      <div class="section-title">Pre-built TFSA Portfolios</div>
+      <div class="section-sub">Load a preset into the calculator below — then customize to your taste</div>
+    </div>
+  </div>
+
+  <div class="preset-grid">
+    <div class="preset-card" data-preset="aggressive">
+      <div class="preset-label aggressive">High risk · High reward</div>
+      <div class="preset-name">The Growth Engine</div>
+      <div class="preset-desc">Maximum equity exposure with a tech overweight. Built for long time horizons (10+ years) and strong stomachs. Expect 30–40% drawdowns in bad years.</div>
+      <div class="preset-tags">
+        <span class="preset-tag">50% XEQT</span>
+        <span class="preset-tag">30% QQC</span>
+        <span class="preset-tag">10% XRE</span>
+        <span class="preset-tag">10% ZGLD</span>
+      </div>
+      <div class="preset-ret">
+        <div class="preset-ret-item"><label>Estimated return</label><strong style="color:var(--red)">~11–13% / yr</strong></div>
+        <div class="preset-ret-item"><label>Volatility</label><strong style="color:var(--red)">High</strong></div>
+        <div class="preset-ret-item"><label>Horizon</label><strong>10+ yrs</strong></div>
+      </div>
+      <button class="preset-load-btn" onclick="loadPreset('aggressive')">Load into calculator →</button>
+    </div>
+    <div class="preset-card" data-preset="balanced">
+      <div class="preset-label balanced">Moderate risk</div>
+      <div class="preset-name">The All-Weather</div>
+      <div class="preset-desc">Global equity core with bond and real estate diversifiers. Balanced between growth and stability. The "sleep well at night" portfolio for most investors.</div>
+      <div class="preset-tags">
+        <span class="preset-tag">50% XEQT</span>
+        <span class="preset-tag">20% VAB</span>
+        <span class="preset-tag">15% VFV</span>
+        <span class="preset-tag">10% XRE</span>
+        <span class="preset-tag">5% ZGLD</span>
+      </div>
+      <div class="preset-ret">
+        <div class="preset-ret-item"><label>Estimated return</label><strong style="color:var(--accent2)">~7–9% / yr</strong></div>
+        <div class="preset-ret-item"><label>Volatility</label><strong style="color:var(--accent2)">Medium</strong></div>
+        <div class="preset-ret-item"><label>Horizon</label><strong>5+ yrs</strong></div>
+      </div>
+      <button class="preset-load-btn" onclick="loadPreset('balanced')">Load into calculator →</button>
+    </div>
+    <div class="preset-card" data-preset="conservative">
+      <div class="preset-label conservative">Lower risk</div>
+      <div class="preset-name">The Safe Harbour</div>
+      <div class="preset-desc">Capital preservation with modest growth. Heavy bonds and Canadian equity. Suited for shorter horizons or retirees drawing income from their TFSA.</div>
+      <div class="preset-tags">
+        <span class="preset-tag">40% VAB</span>
+        <span class="preset-tag">30% XEQT</span>
+        <span class="preset-tag">15% XIC</span>
+        <span class="preset-tag">10% XRE</span>
+        <span class="preset-tag">5% ZGLD</span>
+      </div>
+      <div class="preset-ret">
+        <div class="preset-ret-item"><label>Estimated return</label><strong style="color:var(--accent)">~4–6% / yr</strong></div>
+        <div class="preset-ret-item"><label>Volatility</label><strong style="color:var(--accent)">Low–Med</strong></div>
+        <div class="preset-ret-item"><label>Horizon</label><strong>3+ yrs</strong></div>
+      </div>
+      <button class="preset-load-btn" onclick="loadPreset('conservative')">Load into calculator →</button>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <div>
+      <div class="section-title">TFSA Growth Calculator</div>
+      <div class="section-sub">Estimate how much your TFSA could be worth based on your contributions and allocation</div>
+    </div>
+  </div>
+
+  <div class="calc-layout">
+    <div>
+      <div class="calc-panel" style="margin-bottom: 1rem;">
+        <div class="calc-title">Contribution settings</div>
+        <div class="input-group">
+          <label>Current TFSA balance</label>
+          <input type="number" id="currentBalance" value="10000" min="0" step="1000" oninput="recalc()">
+        </div>
+        <div class="input-group">
+          <label>Annual contribution</label>
+          <input type="number" id="annualContrib" value="7000" min="0" step="500" oninput="recalc()">
+        </div>
+        <div class="input-group">
+          <label>Investment horizon: <span id="yearsLabel">20</span> years</label>
+          <div class="range-row">
+            <input type="range" id="yearsSlider" min="1" max="40" value="20" oninput="document.getElementById('yearsLabel').textContent=this.value; recalc()">
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-panel">
+        <div class="calc-title">Portfolio allocation <span id="allocTotal" style="font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;">(100%)</span></div>
+        <div class="alloc-sliders" id="allocSliders"></div>
+        <div class="alloc-total ok" id="allocStatus">
+          <span>Total allocation</span><span id="allocTotalVal">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="calc-panel">
+        <div class="calc-title">Projected outcome</div>
+        <div class="result-box">
+          <div><div class="label">Estimated portfolio value</div><div style="font-size:12px;color:var(--muted)">at end of horizon</div></div>
+          <div class="value" id="resultValue">$0</div>
+        </div>
+        <div class="result-box">
+          <div><div class="label">Total contributions</div><div style="font-size:12px;color:var(--muted)">money you put in</div></div>
+          <div class="value blue" id="resultContribs">$0</div>
+        </div>
+        <div class="result-box">
+          <div><div class="label">Investment growth</div><div style="font-size:12px;color:var(--muted)">tax-free gains</div></div>
+          <div class="value" id="resultGrowth" style="color:var(--gold)">$0</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="growthChart" role="img" aria-label="TFSA growth projection chart showing portfolio value over time">Your projected TFSA growth over time.</canvas>
+        </div>
+        <p class="disclaimer">Projections use a weighted average return based on asset class estimates: global equity ~9%, US equity ~10%, Canadian equity ~8%, tech ~12%, bonds ~4%, REITs ~7%, gold ~6%, alternatives ~8%. These are historical approximations and not guaranteed. Past performance does not predict future results. This is not financial advice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<footer>
+  <p style="margin-bottom:6px;font-size:13px;color:var(--text);">TFSA ETF Guide · 2026 Edition · For Canadians, by Canadians</p>
+  <p>This is for educational purposes only and does not constitute financial advice. Always consult a qualified financial advisor before investing. TFSA contribution limits are set by the CRA and subject to change.</p>
+  <p style="margin-top:8px;">Data sourced from BlackRock, Vanguard, BMO, Global X, Invesco, State Street · Built with ♥ for your future self</p>
+</footer>
+
+<script>
+const ETFs = [
+  // GLOBAL
+  { ticker:'XEQT', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'global', badge:'Recommended', badgeClass:'b-green', cardClass:'recommended',
+    mer:'0.20%', aum:'~$14.8B CAD', yld:'~1.6%', inception:'Aug 2019', assetClass:'Global equity', risk:'Medium–High',
+    wht:'Internal (partial)', whtClass:'cr-orange', estateRisk:'None', rebal:'Automatic', ccy:'None',
+    expReturn: 9.5,
+    desc:'The benchmark one-fund TFSA choice. Global equity across Canada (~27%), US (~43%), international developed (~25%), and emerging markets (~5%) in one auto-rebalancing package from BlackRock. Fire and forget.',
+    alloc:[{l:'Canada (XIC)',p:27,c:'#3fb950'},{l:'US total market',p:43,c:'#58a6ff'},{l:'Intl. developed',p:25,c:'#bc8cff'},{l:'Emerging mkts',p:5,c:'#f0883e'}],
+    scores:{'Withholding tax':'a','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'VEQT', provider:'Vanguard Canada', exchange:'TSX', currency:'CAD', cat:'global', badge:'Strong alternative', badgeClass:'b-blue', cardClass:'',
+    mer:'~0.20%', aum:'~$10B CAD', yld:'~1.5%', inception:'Jan 2019', assetClass:'Global equity', risk:'Medium–High',
+    wht:'Internal (partial)', whtClass:'cr-orange', estateRisk:'None', rebal:'Automatic', ccy:'None',
+    expReturn: 9.5,
+    desc:'Vanguard\'s answer to XEQT. Fee gap effectively closed after Nov 2025 cut. Slightly higher US and Canada weighting. Distributes annually (vs XEQT\'s quarterly). Provider preference is the main differentiator.',
+    alloc:[{l:'US total market',p:44,c:'#58a6ff'},{l:'Canada all cap',p:31,c:'#3fb950'},{l:'Developed ex-NA',p:17,c:'#bc8cff'},{l:'Emerging mkts',p:7,c:'#f0883e'}],
+    scores:{'Withholding tax':'a','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'ZEQT', provider:'BMO', exchange:'TSX', currency:'CAD', cat:'global', badge:'Canadian provider', badgeClass:'b-gray', cardClass:'',
+    mer:'0.20%', aum:'~$547M CAD', yld:'~1.5%', inception:'Jun 2020', assetClass:'Global equity', risk:'Medium–High',
+    wht:'Internal (partial)', whtClass:'cr-orange', estateRisk:'None', rebal:'Automatic', ccy:'None',
+    expReturn: 9.5,
+    desc:'BMO\'s all-equity global fund — the domestic Canadian alternative. More US-tilted (~50%) than XEQT/VEQT. Smaller AUM but not at closure risk. Good if you prefer a Big Six bank provider.',
+    alloc:[{l:'US equities',p:50,c:'#58a6ff'},{l:'Canada',p:25,c:'#3fb950'},{l:'International',p:25,c:'#bc8cff'}],
+    scores:{'Withholding tax':'a','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  // US EQUITY
+  { ticker:'VFV', provider:'Vanguard Canada', exchange:'TSX', currency:'CAD', cat:'us', badge:'S&P 500 · CAD-listed', badgeClass:'b-blue', cardClass:'',
+    mer:'0.09%', aum:'~$28B CAD', yld:'~1.3%', inception:'Nov 2012', assetClass:'US large cap', risk:'Medium–High',
+    wht:'Internal (minimal drag)', whtClass:'cr-orange', estateRisk:'None', rebal:'Index-tracked', ccy:'USD/CAD exposure',
+    expReturn: 10.0,
+    desc:'Canada\'s most popular S&P 500 ETF. CAD-denominated, TSX-listed — no direct unrecoverable withholding hit in your TFSA. Unhedged, so returns move with USD/CAD. Solid pick for pure US exposure at rock-bottom cost.',
+    alloc:[{l:'US large cap (S&P 500)',p:100,c:'#58a6ff'}],
+    scores:{'Withholding tax':'a','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'XSP', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'us', badge:'S&P 500 · Hedged', badgeClass:'b-gray', cardClass:'',
+    mer:'~0.10%', aum:'~$13.5B CAD', yld:'~1.3%', inception:'May 2001', assetClass:'US large cap (hedged)', risk:'Medium',
+    wht:'Internal (minimal drag)', whtClass:'cr-orange', estateRisk:'None', rebal:'Index-tracked', ccy:'Hedged — no FX risk',
+    expReturn: 9.5,
+    desc:'Same S&P 500 exposure as VFV but currency-hedged. Returns track the index only — no USD/CAD tailwind or headwind. Choose VFV if you want currency upside long-term; XSP if you want to eliminate that variable.',
+    alloc:[{l:'US large cap (S&P 500, hedged)',p:100,c:'#58a6ff'}],
+    scores:{'Withholding tax':'a','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'SPY', provider:'State Street (SPDR)', exchange:'NYSE Arca', currency:'USD', cat:'avoid', badge:'Avoid in TFSA', badgeClass:'b-red', cardClass:'avoid',
+    mer:'0.095%', aum:'~$600B+ USD', yld:'~1.3%', inception:'Jan 1993', assetClass:'US large cap', risk:'Medium–High',
+    wht:'15% UNRECOVERABLE', whtClass:'cr-red', estateRisk:'Risk >$60K USD', rebal:'Index-tracked', ccy:'USD — FX needed',
+    expReturn: 10.0,
+    desc:'World\'s largest ETF and wrong for a TFSA. The IRS withholds 15% of dividends at source with no recovery mechanism in a TFSA. Also USD-denominated (FX friction) and carries US estate tax risk. Hold in an RRSP instead.',
+    alloc:[{l:'US large cap (S&P 500)',p:100,c:'#f85149'}],
+    scores:{'Withholding tax':'r','Diversification':'a','Simplicity':'r','CAD-listed':'r','Low cost':'g','Estate tax safe':'r','No distributions':'r'}
+  },
+  // CANADIAN
+  { ticker:'XIC', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'cdn', badge:'Tax-efficient', badgeClass:'b-purple', cardClass:'tax-star',
+    mer:'0.06%', aum:'~$27B CAD', yld:'~2.0%', inception:'Feb 2001', assetClass:'Canadian equity', risk:'Medium',
+    wht:'ZERO — domestic only', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 8.0,
+    desc:'The entire Canadian stock market (~240 stocks) in one fund. Zero withholding tax — all dividends are domestic. The lowest MER on this list at 0.06%. Tradeoff: heavy in financials (33%) and energy (18%), very little tech. Canada = ~3% of global market cap.',
+    alloc:[{l:'Financials',p:33,c:'#3fb950'},{l:'Energy',p:18,c:'#e3b341'},{l:'Industrials',p:13,c:'#58a6ff'},{l:'Materials',p:10,c:'#f0883e'},{l:'Other sectors',p:26,c:'#7d8590'}],
+    scores:{'Withholding tax':'p','Diversification':'r','Simplicity':'g','CAD-listed':'p','Low cost':'p','Estate tax safe':'g','No distributions':'r'}
+  },
+  // TECH / NASDAQ
+  { ticker:'QQC', provider:'Invesco Canada', exchange:'TSX', currency:'CAD', cat:'tech', badge:'Tax-efficient · Low yield', badgeClass:'b-purple', cardClass:'tax-star',
+    mer:'0.20%', aum:'~$1.2B CAD', yld:'~0.4%', inception:'Apr 2011', assetClass:'Nasdaq-100', risk:'High',
+    wht:'Minimal (low dividends)', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'USD/CAD exposure',
+    expReturn: 12.0,
+    desc:'Canadian-listed Nasdaq-100. Tech heavyweights (Apple, NVIDIA, Microsoft, Amazon, Meta) pay tiny dividends — withholding tax drag is negligible. Growth driven almost entirely by capital appreciation, which is 100% tax-sheltered in your TFSA. Unhedged.',
+    alloc:[{l:'Technology',p:50,c:'#58a6ff'},{l:'Consumer discretionary',p:18,c:'#3fb950'},{l:'Communication svcs',p:16,c:'#bc8cff'},{l:'Healthcare & other',p:16,c:'#f0883e'}],
+    scores:{'Withholding tax':'g','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'a'}
+  },
+  { ticker:'HXQ', provider:'Global X Canada', exchange:'TSX', currency:'CAD', cat:'tech', badge:'Zero distributions', badgeClass:'b-purple', cardClass:'tax-star',
+    mer:'0.28%', aum:'~$1.5B CAD', yld:'0%', inception:'Nov 2016', assetClass:'Nasdaq-100 (corporate class)', risk:'High',
+    wht:'None paid out ever', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'USD/CAD exposure',
+    expReturn: 12.0,
+    desc:'Corporate class structure — pays absolutely zero cash distributions. All dividends and income are automatically reinvested into NAV. No withholding tax ever reaches your TFSA account. Best-in-class tax structure, slightly higher MER. Same Nasdaq-100 exposure as QQC.',
+    alloc:[{l:'Technology',p:50,c:'#58a6ff'},{l:'Consumer discretionary',p:18,c:'#3fb950'},{l:'Communication svcs',p:16,c:'#bc8cff'},{l:'Healthcare & other',p:16,c:'#f0883e'}],
+    scores:{'Withholding tax':'p','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'a','Estate tax safe':'g','No distributions':'p'}
+  },
+  // BONDS
+  { ticker:'VAB', provider:'Vanguard Canada', exchange:'TSX', currency:'CAD', cat:'bond', badge:'Canadian bonds', badgeClass:'b-blue', cardClass:'',
+    mer:'0.09%', aum:'~$6.9B CAD', yld:'~2.5%', inception:'Nov 2011', assetClass:'Canadian aggregate bonds', risk:'Low–Medium',
+    wht:'None — domestic bonds', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 4.0,
+    desc:'The gold standard Canadian bond ETF. Tracks the Bloomberg Global Aggregate Canadian Float Adjusted Bond Index. Mix of government and investment-grade corporate bonds. Monthly distributions. Duration ~7.4 years — interest rate sensitive.',
+    alloc:[{l:'Government bonds',p:70,c:'#58a6ff'},{l:'Corporate bonds (IG)',p:30,c:'#3fb950'}],
+    scores:{'Withholding tax':'g','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'ZAG', provider:'BMO', exchange:'TSX', currency:'CAD', cat:'bond', badge:'Canadian bonds', badgeClass:'b-gray', cardClass:'',
+    mer:'0.09%', aum:'~$6.8B CAD', yld:'~2.5%', inception:'Jan 2010', assetClass:'Canadian aggregate bonds', risk:'Low–Medium',
+    wht:'None — domestic bonds', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 4.0,
+    desc:'BMO\'s equivalent to VAB, tracking the same index. Slightly larger AUM. Often used as a tax-loss harvesting partner for VAB or XBB since they track slightly different indices while achieving the same goal. Zero withholding tax.',
+    alloc:[{l:'Government bonds',p:68,c:'#58a6ff'},{l:'Corporate bonds (IG)',p:32,c:'#3fb950'}],
+    scores:{'Withholding tax':'g','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+  // REITs
+  { ticker:'XRE', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'reit', badge:'Real estate', badgeClass:'b-orange', cardClass:'',
+    mer:'0.61%', aum:'~$1.3B CAD', yld:'~5.1%', inception:'Oct 2002', assetClass:'Canadian REITs', risk:'Medium',
+    wht:'None — domestic REITs', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 7.0,
+    desc:'Canada\'s oldest and largest REIT ETF. 17 holdings across retail, residential, industrial, office. Top-heavy — CAPREIT and RioCan = ~25%. MER is high at 0.61%. REIT income is taxed as regular income in non-reg accounts — a TFSA is the ideal shelter.',
+    alloc:[{l:'Retail REITs',p:37,c:'#f0883e'},{l:'Residential REITs',p:26,c:'#58a6ff'},{l:'Industrial REITs',p:20,c:'#3fb950'},{l:'Office & other',p:17,c:'#7d8590'}],
+    scores:{'Withholding tax':'g','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'r','Estate tax safe':'g','No distributions':'r'}
+  },
+  { ticker:'ZRE', provider:'BMO', exchange:'TSX', currency:'CAD', cat:'reit', badge:'Equal weight REITs', badgeClass:'b-orange', cardClass:'',
+    mer:'0.61%', aum:'~$590M CAD', yld:'~4.8%', inception:'May 2010', assetClass:'Canadian REITs (equal weight)', risk:'Medium',
+    wht:'None — domestic REITs', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 7.5,
+    desc:'Equal-weighted REIT ETF — every holding gets the same weight regardless of size. This creates a natural "buy low, sell high" rebalancing effect and better diversification than XRE\'s market-cap approach. ~23 holdings. 10-year annualized return ~7%.',
+    alloc:[{l:'Retail REITs',p:28,c:'#f0883e'},{l:'Residential REITs',p:28,c:'#58a6ff'},{l:'Industrial REITs',p:26,c:'#3fb950'},{l:'Office & other',p:18,c:'#7d8590'}],
+    scores:{'Withholding tax':'g','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'r','Estate tax safe':'g','No distributions':'r'}
+  },
+  // ALTERNATIVES
+  { ticker:'ZGLD', provider:'BMO', exchange:'TSX', currency:'CAD', cat:'alt', badge:'Gold bullion', badgeClass:'b-gold', cardClass:'',
+    mer:'0.23%', aum:'~$700M+ CAD', yld:'0%', inception:'Mar 2024', assetClass:'Physical gold', risk:'Medium',
+    wht:'None — no dividends', whtClass:'cr-green', estateRisk:'None', rebal:'Physical backing', ccy:'Mild USD correlation',
+    expReturn: 6.5,
+    desc:'BMO\'s low-cost physical gold ETF — one of the cheapest on the TSX at 0.23% MER, undercutting the older iShares CGL at 0.55%. Gold pays no dividends so withholding tax is zero. Acts as a portfolio hedge — tends to rise when equities fall and in inflationary periods.',
+    alloc:[{l:'Physical gold (CAD)',p:100,c:'#e3b341'}],
+    scores:{'Withholding tax':'p','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'p'}
+  },
+  { ticker:'CGL.C', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'alt', badge:'Gold · Unhedged', badgeClass:'b-gold', cardClass:'',
+    mer:'0.55%', aum:'~$1.2B CAD', yld:'0%', inception:'Mar 2009', assetClass:'Physical gold (unhedged)', risk:'Medium',
+    wht:'None — no dividends', whtClass:'cr-green', estateRisk:'None', rebal:'Physical backing', ccy:'USD/CAD exposure',
+    expReturn: 6.5,
+    desc:'The original Canadian gold bullion ETF — oldest and most established. Tracks physical gold without CAD hedging, so you also capture any USD strength. Higher MER than ZGLD (0.55% vs 0.23%) but proven 15-year track record. Zero withholding tax — gold pays no dividends.',
+    alloc:[{l:'Physical gold (USD exposure)',p:100,c:'#e3b341'}],
+    scores:{'Withholding tax':'p','Diversification':'g','Simplicity':'g','CAD-listed':'g','Low cost':'a','Estate tax safe':'g','No distributions':'p'}
+  },
+  { ticker:'XRB', provider:'iShares · BlackRock', exchange:'TSX', currency:'CAD', cat:'alt', badge:'Inflation protection', badgeClass:'b-orange', cardClass:'',
+    mer:'0.35%', aum:'~$500M CAD', yld:'~2.8%', inception:'Nov 2000', assetClass:'Real return bonds', risk:'Low–Medium',
+    wht:'None — domestic bonds', whtClass:'cr-green', estateRisk:'None', rebal:'Index-tracked', ccy:'None',
+    expReturn: 4.5,
+    desc:'Real Return Bonds (RRBs) — Government of Canada bonds linked to the Consumer Price Index. Your principal adjusts with inflation, so purchasing power is preserved. Ideal TFSA hedge against inflationary environments. Interest distributions are fully sheltered in TFSA.',
+    alloc:[{l:'Govt. of Canada RRBs',p:100,c:'#f0883e'}],
+    scores:{'Withholding tax':'g','Diversification':'a','Simplicity':'g','CAD-listed':'g','Low cost':'g','Estate tax safe':'g','No distributions':'r'}
+  },
+];
+
+// Allocations for calculator (subset of ETFs)
+const CALC_ETFS = [
+  { ticker:'XEQT', expReturn:9.5, color:'#3fb950' },
+  { ticker:'VFV', expReturn:10.0, color:'#58a6ff' },
+  { ticker:'QQC', expReturn:12.0, color:'#bc8cff' },
+  { ticker:'XIC', expReturn:8.0, color:'#e3b341' },
+  { ticker:'VAB/ZAG', expReturn:4.0, color:'#adbac7' },
+  { ticker:'XRE/ZRE', expReturn:7.0, color:'#f0883e' },
+  { ticker:'ZGLD', expReturn:6.5, color:'#e3b341' },
+  { ticker:'HXQ', expReturn:12.0, color:'#d2a8ff' },
+];
+
+// Presets
+const PRESETS = {
+  aggressive: { 'XEQT':50,'VFV':0,'QQC':30,'XIC':0,'VAB/ZAG':0,'XRE/ZRE':10,'ZGLD':10,'HXQ':0 },
+  balanced:   { 'XEQT':50,'VFV':15,'QQC':0,'XIC':0,'VAB/ZAG':20,'XRE/ZRE':10,'ZGLD':5,'HXQ':0 },
+  conservative:{ 'XEQT':30,'VFV':0,'QQC':0,'XIC':15,'VAB/ZAG':40,'XRE/ZRE':10,'ZGLD':5,'HXQ':0 },
+};
+
+// ---- ETF EXPLORER ----
+let selectedETF = 0;
+let activeFilter = 'all';
+const scoreOrder = { g:'g', a:'a', r:'r', p:'p' };
+const dotCls = s => ({ g:'sd-green', a:'sd-amber', r:'sd-red', p:'sd-purple' }[s] || 'sd-amber');
+
+function visibleETFs() {
+  if (activeFilter === 'all') return ETFs.map((_,i)=>i);
+  return ETFs.reduce((acc,e,i) => { if(e.cat===activeFilter) acc.push(i); return acc; }, []);
+}
+
+function renderETFGrid() {
+  const vis = visibleETFs();
+  if (!vis.includes(selectedETF)) selectedETF = vis[0] ?? 0;
+  const grid = document.getElementById('etfGrid');
+  grid.innerHTML = '';
+  vis.forEach(i => {
+    const e = ETFs[i];
+    const card = document.createElement('div');
+    card.className = 'etf-card ' + e.cardClass + (i===selectedETF?' selected':'');
+    card.onclick = () => { selectedETF=i; renderETFGrid(); renderDetail(); };
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="card-ticker">${e.ticker}</div>
+          <div class="card-provider">${e.provider} · ${e.exchange}</div>
+        </div>
+        <span class="badge ${e.badgeClass}">${e.badge}</span>
+      </div>
+      <div class="card-rows">
+        <div class="card-row"><span class="cr-label">MER</span><span class="cr-val cr-green">${e.mer}</span></div>
+        <div class="card-row"><span class="cr-label">Asset class</span><span class="cr-val">${e.assetClass}</span></div>
+        <div class="card-row"><span class="cr-label">Yield</span><span class="cr-val ${e.yld==='0%'?'cr-purple':''}">${e.yld}</span></div>
+        <div class="card-row"><span class="cr-label">Withholding</span><span class="cr-val ${e.whtClass}">${e.wht}</span></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderDetail() {
+  const e = ETFs[selectedETF];
+  const bars = e.alloc.map(a=>`<div class="alloc-bar"><div class="alloc-lbl"><span>${a.l}</span><span>${a.p}%</span></div><div class="alloc-bg"><div class="alloc-fill" style="width:${a.p}%;background:${a.c};"></div></div></div>`).join('');
+  const scores = Object.entries(e.scores).map(([k,v])=>`<div class="score-item"><span>${k}</span><span class="score-dot ${dotCls(v)}"></span></div>`).join('');
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="dp-header"><span class="dp-ticker">${e.ticker}</span><span class="dp-name">${e.provider} · ${e.exchange} · ${e.currency}</span></div>
+    <p class="dp-desc">${e.desc}</p>
+    <div class="dp-metrics">
+      <div class="dp-metric"><div class="dp-metric-label">MER</div><div class="dp-metric-val">${e.mer}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">AUM</div><div class="dp-metric-val" style="font-size:14px;">${e.aum}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">Yield</div><div class="dp-metric-val">${e.yld}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">Asset class</div><div class="dp-metric-val" style="font-size:13px;">${e.assetClass}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">Risk</div><div class="dp-metric-val" style="font-size:13px;">${e.risk}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">Currency risk</div><div class="dp-metric-val" style="font-size:13px;">${e.ccy||'None'}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">US estate tax</div><div class="dp-metric-val" style="font-size:13px;">${e.estateRisk}</div></div>
+      <div class="dp-metric"><div class="dp-metric-label">Inception</div><div class="dp-metric-val" style="font-size:13px;">${e.inception}</div></div>
+    </div>
+    <div class="dp-section-label">Allocation breakdown</div>
+    ${bars}
+    <div class="dp-section-label">TFSA scorecard</div>
+    <div class="score-grid">${scores}</div>
+    <div class="score-legend">
+      <span><span class="score-dot sd-green"></span>Excellent</span>
+      <span><span class="score-dot sd-purple"></span>Standout advantage</span>
+      <span><span class="score-dot sd-amber"></span>Moderate / partial</span>
+      <span><span class="score-dot sd-red"></span>Concern</span>
+    </div>`;
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.cat;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderETFGrid();
+    renderDetail();
+  });
+});
+
+// ---- CALCULATOR ----
+const allocState = {};
+CALC_ETFS.forEach(e => allocState[e.ticker] = 0);
+allocState['XEQT'] = 100;
+let growthChart = null;
+
+function buildAllocSliders() {
+  const container = document.getElementById('allocSliders');
+  container.innerHTML = '';
+  CALC_ETFS.forEach(e => {
+    const row = document.createElement('div');
+    row.className = 'alloc-slider-row';
+    row.innerHTML = `
+      <label>${e.ticker}</label>
+      <input type="range" min="0" max="100" step="5" value="${allocState[e.ticker]}" id="sl_${e.ticker.replace('/','_')}" oninput="handleSlider('${e.ticker}',this.value)">
+      <span id="sv_${e.ticker.replace('/','_')}" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent2);text-align:right;">${allocState[e.ticker]}%</span>`;
+    container.appendChild(row);
+  });
+}
+
+function handleSlider(ticker, val) {
+  allocState[ticker] = parseInt(val);
+  document.getElementById('sv_' + ticker.replace('/','_')).textContent = val + '%';
+  updateAllocTotal();
+  recalc();
+}
+
+function updateAllocTotal() {
+  const total = Object.values(allocState).reduce((a,b)=>a+b,0);
+  const el = document.getElementById('allocStatus');
+  const valEl = document.getElementById('allocTotalVal');
+  valEl.textContent = total + '%';
+  el.className = 'alloc-total ' + (total===100?'ok':'err');
+  el.querySelector('span').textContent = total===100 ? 'Total allocation ✓' : `Total allocation — ${total > 100 ? 'over by ' + (total-100) : 'under by ' + (100-total)}%`;
+}
+
+function getWeightedReturn() {
+  const total = Object.values(allocState).reduce((a,b)=>a+b,0);
+  if (total === 0) return 8;
+  let weighted = 0;
+  CALC_ETFS.forEach(e => { weighted += (allocState[e.ticker]/100) * e.expReturn; });
+  return weighted;
+}
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('en-CA');
+}
+
+function recalc() {
+  const balance = parseFloat(document.getElementById('currentBalance').value) || 0;
+  const contrib = parseFloat(document.getElementById('annualContrib').value) || 0;
+  const years = parseInt(document.getElementById('yearsSlider').value);
+  const r = getWeightedReturn() / 100;
+
+  const labels = [];
+  const contribLine = [];
+  const totalLine = [];
+  let bal = balance;
+  let totalContrib = balance;
+
+  for (let y = 0; y <= years; y++) {
+    labels.push(y === 0 ? 'Now' : 'Yr ' + y);
+    contribLine.push(Math.round(totalContrib));
+    totalLine.push(Math.round(bal));
+    if (y < years) {
+      bal = (bal + contrib) * (1 + r);
+      totalContrib += contrib;
+    }
+  }
+
+  const finalVal = totalLine[totalLine.length-1];
+  const finalContrib = contribLine[contribLine.length-1];
+  document.getElementById('resultValue').textContent = fmt(finalVal);
+  document.getElementById('resultContribs').textContent = fmt(finalContrib);
+  document.getElementById('resultGrowth').textContent = fmt(Math.max(0, finalVal - finalContrib));
+
+  if (growthChart) growthChart.destroy();
+  const ctx = document.getElementById('growthChart').getContext('2d');
+  growthChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Portfolio value', data: totalLine, borderColor: '#3fb950', backgroundColor: 'rgba(63,185,80,0.08)', borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4 },
+        { label: 'Total contributions', data: contribLine, borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,0.05)', borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, borderDash: [4,3] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#21262d', borderColor: '#30363d', borderWidth: 1,
+          titleColor: '#e6edf3', bodyColor: '#adbac7',
+          callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y) }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#7d8590', font: { size: 10 }, maxTicksLimit: 10 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#7d8590', font: { size: 10 }, callback: v => '$' + (v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v) }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+}
+
+function loadPreset(name) {
+  const preset = PRESETS[name];
+  Object.keys(allocState).forEach(k => allocState[k] = preset[k] || 0);
+  CALC_ETFS.forEach(e => {
+    const sliderEl = document.getElementById('sl_' + e.ticker.replace('/','_'));
+    const valEl = document.getElementById('sv_' + e.ticker.replace('/','_'));
+    if (sliderEl) { sliderEl.value = allocState[e.ticker]; valEl.textContent = allocState[e.ticker] + '%'; }
+  });
+  updateAllocTotal();
+  recalc();
+  document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Init
+renderETFGrid();
+renderDetail();
+buildAllocSliders();
+updateAllocTotal();
+recalc();
+</script>
+</body>
+</html>
